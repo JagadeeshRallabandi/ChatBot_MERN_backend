@@ -1,22 +1,33 @@
 import express from 'express';
 import dotenv from 'dotenv';
-import { connect } from 'mongoose';
-import connectDb from './database/db.js';
 import cors from 'cors';
+import connectDb from './database/db.js';
+import userRoutes from './routes/userRoutes.js';
+import chatRoutes from './routes/chatRoutes.js';
+
 dotenv.config();
 
 const app = express();
 
-//using middleware
 app.use(express.json());
-app.use(cors())
-//importing routes
-import userRoutes from './routes/userRoutes.js';
-import chatRoutes from './routes/chatRoutes.js';
+app.use(cors());
 
-app.use("/api/user",userRoutes);
-app.use("/api/chat",chatRoutes);
-app.listen(process.env.PORT,()=>{
-    console.log(`Server is running on port ${process.env.PORT}`);
-    connectDb();
-});
+app.use("/api/user", userRoutes);
+app.use("/api/chat", chatRoutes);
+
+
+const startServer = async () => {
+    try {
+        await connectDb(); 
+        console.log("MongoDB connected");
+
+        const PORT = process.env.PORT || 5000;
+        app.listen(PORT, () => {
+            console.log(`Server running on port ${PORT}`);
+        });
+    } catch (error) {
+        console.error("Failed to connect to MongoDB", error);
+    }
+};
+
+startServer();

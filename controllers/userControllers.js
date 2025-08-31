@@ -5,7 +5,7 @@ export const loginUser = async (req, res) => {
     try {
       
         const { email } = req.body;
-
+console.log(email)
         let user = await User.findOne({email})
 
         if( !user){
